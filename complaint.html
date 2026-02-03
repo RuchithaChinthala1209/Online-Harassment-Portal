@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Raise Complaint</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-6">
+
+  <div class="bg-white shadow-lg rounded-xl w-full max-w-xl p-8">
+    <h1 class="text-3xl font-bold mb-6 text-purple-700 text-center">Raise Complaint</h1>
+
+    <label class="flex items-center gap-3 mb-5 cursor-pointer">
+      <input type="checkbox" id="anon" class="h-5 w-5 accent-purple-600">
+      <span class="font-medium">Submit as Anonymous</span>
+    </label>
+
+    <textarea id="desc" placeholder="Complaint Description" 
+      class="border border-gray-300 rounded-lg p-3 w-full mb-4 focus:outline-none focus:ring-2 focus:ring-purple-400 transition"></textarea>
+
+    <select id="category" 
+      class="border border-gray-300 rounded-lg p-3 w-full mb-4 focus:outline-none focus:ring-2 focus:ring-purple-400 transition">
+      <option>Cyber Harassment</option>
+      <option>Workplace Harassment</option>
+      <option>Public Safety</option>
+    </select>
+
+    <input id="location" placeholder="Incident Location" 
+      class="border border-gray-300 rounded-lg p-3 w-full mb-4 focus:outline-none focus:ring-2 focus:ring-purple-400 transition">
+
+    <input id="date" type="date" 
+      class="border border-gray-300 rounded-lg p-3 w-full mb-4 focus:outline-none focus:ring-2 focus:ring-purple-400 transition">
+
+    <div id="userFields" class="mb-4">
+      <input id="name" placeholder="Your Name" 
+        class="border border-gray-300 rounded-lg p-3 w-full mb-4 focus:outline-none focus:ring-2 focus:ring-purple-400 transition">
+      <input id="email" placeholder="Email" 
+        class="border border-gray-300 rounded-lg p-3 w-full mb-4 focus:outline-none focus:ring-2 focus:ring-purple-400 transition">
+    </div>
+
+    <button onclick="submitComplaint()" 
+      class="w-full bg-purple-600 text-white font-bold py-3 rounded-lg hover:bg-purple-700 transition">Submit Complaint</button>
+
+    <p id="result" class="mt-4 font-semibold text-green-600 text-center"></p>
+  </div>
+
+  <script>
+    const anon = document.getElementById("anon");
+    const userFields = document.getElementById("userFields");
+
+    anon.onchange = () => { 
+      userFields.style.display = anon.checked ? "none" : "block"; 
+    }
+
+    async function submitComplaint(){
+      const data = {
+        description: document.getElementById("desc").value,
+        category: document.getElementById("category").value,
+        incident_location: document.getElementById("location").value,
+        incident_date: document.getElementById("date").value,
+        is_anonymous: anon.checked,
+        user_details: anon.checked ? "" : JSON.stringify({
+          name: document.getElementById("name").value,
+          email: document.getElementById("email").value
+        })
+      };
+      const result = document.getElementById("result");
+      try {
+        const res = await axios.post("http://localhost:5000/api/complaints", data);
+        result.innerText = "✅ Your Complaint ID: " + res.data.id;
+      } catch(err){
+        result.innerText = "❌ Failed to submit complaint";
+      }
+    }
+  </script>
+</body>
+</html>
